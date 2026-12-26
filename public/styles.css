@@ -113,3 +113,4 @@ section { display: flex; flex-direction: column; gap: 14px; }
 
 .paper-full { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 32px; border-top: 1px solid #48484D; padding-top: 24px; }
 .part { display: flex; flex-direction: column; gap: 8px; }
+.sentinel { height: 1px; }

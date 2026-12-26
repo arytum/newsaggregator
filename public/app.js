@@ -13,7 +13,8 @@
   let data = null, byId = new Map(), clusterById = new Map();
   let range = store.get('range', 'day');
   let query = '';
-  let limit = 48;
+  const PAGE = 12; // stories shown at first, and added each time you near the bottom
+  let limit = PAGE;
   let watch = store.get('watch', null);
   let saved = store.get('saved', {});
 
@@ -191,7 +192,7 @@
       <form class="add" id="addWatch"><label class="sr" for="w">Add a name or phrase</label><input id="w" placeholder="Add a name or phrase" autocomplete="off"><button class="btn dark">Add</button></form>
       ${hits.length ? `<div class="grid">${hits.slice(0, limit).map((x) => card(x.it, { tag: x.term })).join('')}</div>${more(hits.length)}` : empty('No matches in the last week.')}`;
   }
-  const more = (n) => (n > limit ? `<button class="btn dark more" data-more>Show more</button>` : '');
+  const more = (n) => (n > limit ? `<div class="sentinel" data-more aria-hidden="true"></div>` : '');
   function vTopic(id) {
     const items = data.items.filter((x) => x.topics.includes(id));
     return head(topicName(id)) + (items.length ? grid(items.slice(0, limit), { topic: id }) + more(items.length) : empty('No stories from these sources right now.'));
@@ -248,7 +249,16 @@
     else html = vToday();
     main.innerHTML = html;
     renderNav();
+    const end = main.querySelector('[data-more]');
+    if (end) grow.observe(end);
   }
+  // Load the next batch when the end of the list comes near the screen.
+  const grow = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    grow.disconnect();
+    limit += PAGE;
+    render();
+  }, { rootMargin: '600px' });
 
   async function load() {
     try {
@@ -281,8 +291,6 @@
       range = t.dataset.range; store.set('range', range); render();
     } else if (t.dataset.unwatch) {
       watch.splice(+t.dataset.unwatch, 1); store.set('watch', watch); render();
-    } else if ('more' in t.dataset) {
-      limit += 48; render();
     }
   });
   document.addEventListener('submit', (e) => {
@@ -305,8 +313,8 @@
     ph.appendChild(s);
     img.replaceWith(ph);
   }, true);
-  $('q').addEventListener('input', (e) => { query = e.target.value.trim(); limit = 48; render(); });
-  window.addEventListener('hashchange', () => { limit = 48; query = ''; $('q').value = ''; render(); window.scrollTo(0, 0); });
+  $('q').addEventListener('input', (e) => { query = e.target.value.trim(); limit = PAGE; render(); });
+  window.addEventListener('hashchange', () => { limit = PAGE; query = ''; $('q').value = ''; render(); window.scrollTo(0, 0); });
 
   $('date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   load();
