@@ -245,7 +245,7 @@ export async function build({ write = true, timeout = 20000 } = {}) {
       if (f.journal && /\/s4\d{4}-/.test(r.link)) continue; // research papers go to the paper picker
       if (!r.ts) continue;
       if (r.ts > now + 3600000) r.ts = now;
-      if (r.ts && now - r.ts > 7 * DAY) continue;
+      if (now - r.ts > (f.days || 7) * DAY) continue; // blogs post rarely, so they get longer
       const link = canonical(r.link);
       const key = hash(link);
       const prev = byLink.get(key) || [...byLink.values()].find((x) => x.source === f.source && x.title === r.title);
@@ -268,18 +268,19 @@ export async function build({ write = true, timeout = 20000 } = {}) {
   const watchRe = cfg.defaultWatchlist.map((t) => new RegExp('(^|[^a-z0-9])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
   for (const it of items) if (watchRe.some((re) => re.test(it.title))) keep.add(it.id);
   for (const t of cfg.topics) {
+    const perSource = t.perSource || lim.perSource, perTopic = t.perTopic || lim.perTopic;
     const bySource = new Map();
     for (const it of items) if (it.topics.includes(t.id)) {
       if (!bySource.has(it.source)) bySource.set(it.source, []);
       const list = bySource.get(it.source);
-      if (list.length < lim.perSource) list.push(it); // items are newest first
+      if (list.length < perSource) list.push(it); // items are newest first
     }
     // Take turns between outlets so a busy one cannot crowd out a quiet one.
     const lists = [...bySource.values()];
     let n = 0;
-    for (let round = 0; round < lim.perSource && n < lim.perTopic; round++) {
+    for (let round = 0; round < perSource && n < perTopic; round++) {
       for (const list of lists.sort((x, y) => (y[round]?.ts || 0) - (x[round]?.ts || 0))) {
-        if (list[round] && n < lim.perTopic) { keep.add(list[round].id); n++; }
+        if (list[round] && n < perTopic) { keep.add(list[round].id); n++; }
       }
     }
   }
