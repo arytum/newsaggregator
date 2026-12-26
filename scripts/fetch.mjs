@@ -258,7 +258,34 @@ export async function build({ write = true, timeout = 20000 } = {}) {
   const items = [...byLink.values()];
   items.sort((a, b) => b.ts - a.ts);
 
-  const clusters = cluster(items);
+  // Group on the full set so cross-outlet stories are found, then keep only a
+  // short list: the biggest shared stories, anything on the default watchlist,
+  // and the newest few from each outlet in every section.
+  const allClusters = cluster(items);
+  const lim = { clusters: 16, perTopic: 24, perSource: 4, ...cfg.limits };
+  const clusters = allClusters.slice(0, lim.clusters);
+  const keep = new Set(clusters.flatMap((c) => c.items));
+  const watchRe = cfg.defaultWatchlist.map((t) => new RegExp('(^|[^a-z0-9])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+  for (const it of items) if (watchRe.some((re) => re.test(it.title))) keep.add(it.id);
+  for (const t of cfg.topics) {
+    const bySource = new Map();
+    for (const it of items) if (it.topics.includes(t.id)) {
+      if (!bySource.has(it.source)) bySource.set(it.source, []);
+      const list = bySource.get(it.source);
+      if (list.length < lim.perSource) list.push(it); // items are newest first
+    }
+    // Take turns between outlets so a busy one cannot crowd out a quiet one.
+    const lists = [...bySource.values()];
+    let n = 0;
+    for (let round = 0; round < lim.perSource && n < lim.perTopic; round++) {
+      for (const list of lists.sort((x, y) => (y[round]?.ts || 0) - (x[round]?.ts || 0))) {
+        if (list[round] && n < lim.perTopic) { keep.add(list[round].id); n++; }
+      }
+    }
+  }
+  const total = items.length;
+  const kept = items.filter((it) => keep.has(it.id));
+  for (const it of kept) if (it.cluster && !clusters.some((c) => c.id === it.cluster)) delete it.cluster;
 
   const seenPaper = new Set();
   let papers = [];
@@ -275,7 +302,7 @@ export async function build({ write = true, timeout = 20000 } = {}) {
       papers.push({ id: hash(link), title: r.title, link, desc: r.desc, ts: r.ts, source: f.source, weight: f.weight, authors: r.authors });
     }
   });
-  papers = rankPapers(papers, items).slice(0, 12);
+  papers = rankPapers(papers, items).slice(0, 12); // scored against every story, not just the kept ones
 
   // Claude's weekly pick wins. Until one exists for this week, show the
   // best-covered paper from the feeds, flagged as a stand-in.
@@ -290,7 +317,8 @@ export async function build({ write = true, timeout = 20000 } = {}) {
     generatedAt: now,
     topics: cfg.topics,
     defaultWatchlist: cfg.defaultWatchlist,
-    items,
+    items: kept,
+    scanned: total,
     clusters,
     paper: { week, pick: pick || null, runnersUp: papers.filter((p) => !pick || p.link !== pick.link).slice(0, 6), past: picks.filter((h) => h !== fresh).slice(0, 52) },
     status,
@@ -305,7 +333,7 @@ export async function build({ write = true, timeout = 20000 } = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const d = await build();
   const bad = d.status.filter((s) => !s.ok);
-  console.log(`${d.items.length} stories, ${d.clusters.length} multi-source stories, ${d.status.length - bad.length}/${d.status.length} feeds ok`);
+  console.log(`${d.items.length} stories kept of ${d.scanned}, ${d.clusters.length} multi-source stories, ${d.status.length - bad.length}/${d.status.length} feeds ok`);
   for (const s of d.status) console.log((s.ok ? `ok   ${String(s.count).padStart(3)}` : `FAIL ${s.error}`).padEnd(22), s.source, s.url);
   console.log('Paper of the week:', d.paper.pick ? `${d.paper.pick.title} (${d.paper.pick.source}${d.paper.pick.standIn ? ', stand-in' : ''})` : 'none');
 }

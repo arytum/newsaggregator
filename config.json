@@ -8,6 +8,7 @@
     { "id": "film", "name": "Film" },
     { "id": "games", "name": "Games" }
   ],
+  "limits": { "clusters": 16, "perTopic": 24, "perSource": 4 },
   "defaultWatchlist": ["Anthropic", "Claude", "FDA approv", "Phase 3", "DeepMind", "Nobel", "CRISPR"],
   "aiPattern": "\\bA\\.?I\\.?\\b|artificial intelligence|machine learning|OpenAI|Anthropic|\\bClaude\\b|ChatGPT|\\bGPT\\b|\\bLLMs?\\b|chatbot|DeepMind|Gemini|Nvidia|\\bxAI\\b|Mistral|neural net|AGI\\b",
   "feeds": [
