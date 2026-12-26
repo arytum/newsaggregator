@@ -12,7 +12,6 @@ const run = promisify(execFile);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public/data/news.json');
-const PICKS = path.join(ROOT, 'data/paper-picks.json'); // written by the weekly Claude session
 const DAY = 86400000;
 
 const parser = new XMLParser({
@@ -218,7 +217,7 @@ function rankPapers(papers, news) {
 // write: save the result to public/data/news.json (local use).
 // timeout: per-request limit in ms; the hosted function uses a short one.
 export async function build({ write = true, timeout = 20000 } = {}) {
-  const cfg = JSON.parse(await fs.readFile(path.join(ROOT, 'config.json'), 'utf8'));
+  const cfg = JSON.parse(await fs.readFile(new URL('../config.json', import.meta.url), 'utf8'));
   const now = Date.now();
   const aiRe = new RegExp(cfg.aiPattern, 'i');
   const status = [];
@@ -281,7 +280,7 @@ export async function build({ write = true, timeout = 20000 } = {}) {
   // Claude's weekly pick wins. Until one exists for this week, show the
   // best-covered paper from the feeds, flagged as a stand-in.
   let picks = [];
-  try { picks = JSON.parse(await fs.readFile(PICKS, 'utf8')); } catch {}
+  try { picks = JSON.parse(await fs.readFile(new URL('../data/paper-picks.json', import.meta.url), 'utf8')); } catch {}
   const week = isoWeek(now);
   // A pick stays up until the next one replaces it (or it is over 10 days old).
   const fresh = picks[0] && now - Date.parse(picks[0].pickedAt) < 10 * DAY ? picks[0] : null;
