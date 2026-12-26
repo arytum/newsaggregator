@@ -1,0 +1,9 @@
+{
+  "functions": {
+    "api/news.js": {
+      "maxDuration": 60,
+      "includeFiles": "{config.json,data/paper-picks.json}"
+    }
+  },
+  "rewrites": [{ "source": "/data/news.json", "destination": "/api/news" }]
+}

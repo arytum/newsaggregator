@@ -59,18 +59,18 @@ function canonical(u) {
 const hash = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12);
 
 const UAS = ['personal-news-reader/0.1', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'];
-async function get(url) {
+async function get(url, ms = 20000) {
   let last;
   for (const ua of UAS) {
     try {
-      const res = await fetch(url, { headers: { 'user-agent': ua, accept: '*/*' }, signal: AbortSignal.timeout(20000), redirect: 'follow' });
+      const res = await fetch(url, { headers: { 'user-agent': ua, accept: '*/*' }, signal: AbortSignal.timeout(ms), redirect: 'follow' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return await res.text();
     } catch (e) { last = e; }
   }
   // Some sites reject Node's network stack but accept curl.
   try {
-    const { stdout } = await run('curl', ['-sSLf', '-m', '20', '-A', UAS[0], url], { maxBuffer: 30 * 1024 * 1024 });
+    const { stdout } = await run('curl', ['-sSLf', '-m', String(Math.ceil(ms / 1000)), '-A', UAS[0], url], { maxBuffer: 30 * 1024 * 1024 });
     if (stdout) return stdout;
   } catch {}
   throw last;
@@ -215,7 +215,9 @@ function rankPapers(papers, news) {
   return papers.sort((a, b) => b.score - a.score || b.ts - a.ts);
 }
 
-export async function build() {
+// write: save the result to public/data/news.json (local use).
+// timeout: per-request limit in ms; the hosted function uses a short one.
+export async function build({ write = true, timeout = 20000 } = {}) {
   const cfg = JSON.parse(await fs.readFile(path.join(ROOT, 'config.json'), 'utf8'));
   const now = Date.now();
   const aiRe = new RegExp(cfg.aiPattern, 'i');
@@ -223,7 +225,7 @@ export async function build() {
 
   const load = async (f) => {
     try {
-      const body = await get(f.url);
+      const body = await get(f.url, timeout);
       const rows = f.scrape === 'anthropic' ? scrapeAnthropic(body, f.url) : parseFeed(body);
       status.push({ source: f.source, url: f.url, ok: true, count: rows.length });
       return rows;
@@ -294,8 +296,10 @@ export async function build() {
     paper: { week, pick: pick || null, runnersUp: papers.filter((p) => !pick || p.link !== pick.link).slice(0, 6), past: picks.filter((h) => h !== fresh).slice(0, 52) },
     status,
   };
-  await fs.mkdir(path.dirname(OUT), { recursive: true });
-  await fs.writeFile(OUT, JSON.stringify(data));
+  if (write) {
+    await fs.mkdir(path.dirname(OUT), { recursive: true });
+    await fs.writeFile(OUT, JSON.stringify(data));
+  }
   return data;
 }
 

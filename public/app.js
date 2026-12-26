@@ -40,8 +40,10 @@
     for (const it of data.items) {
       const hay = it.title + ' ' + it.desc + ' ' + it.source;
       const hit = terms.find((x) => x.re.test(hay));
-      if (hit) out.push({ it, term: hit.t });
+      if (hit) out.push({ it, term: hit.t, inTitle: hit.re.test(it.title) });
     }
+    // Headline matches first; a passing mention in the blurb ranks lower.
+    out.sort((x, y) => y.inTitle - x.inTitle);
     return out;
   }
   // Clusters active in the chosen window, with a lead picked from what is recent.
@@ -207,7 +209,8 @@
   }
   function vSearch() {
     const q = query.toLowerCase();
-    const items = data.items.filter((x) => (x.title + ' ' + x.desc + ' ' + x.source).toLowerCase().includes(q));
+    const inTitle = (x) => (x.title + ' ' + x.source).toLowerCase().includes(q);
+    const items = data.items.filter((x) => inTitle(x) || x.desc.toLowerCase().includes(q)).sort((x, y) => inTitle(y) - inTitle(x));
     return head(`Results for “${query}”`) + (items.length ? grid(items.slice(0, limit)) + more(items.length) : empty('No stories match.'));
   }
 
@@ -225,6 +228,9 @@
     ];
     const cur = query ? '' : view();
     $('nav').innerHTML = rows.map(([id, label, n]) => `<a href="#${id}" ${cur === id ? 'aria-current="page"' : ''}><span>${esc(label)}</span><span class="n">${n || ''}</span></a>`).join('');
+    // On phones the sections are a sideways strip: keep the current one in view.
+    const nav = $('nav'), on = nav.querySelector('[aria-current]');
+    if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
     const bad = data.status.filter((s) => !s.ok);
     $('fresh').innerHTML = `Updated ${ago(data.generatedAt)}` + (bad.length ? `<br><span title="${esc([...new Set(bad.map((b) => b.source))].join(', '))}">${new Set(bad.map((b) => b.source)).size} source(s) unavailable</span>` : '');
   }

@@ -28,3 +28,11 @@ the page picks up new data by itself.
   chooses the week's most important paper, and adds it with a short explainer to
   `data/paper-picks.json`. Each pick stays up until the next one replaces it. If the newest pick is over 10 days old,
   the site shows a stand-in from the journal feeds.
+
+## Hosting (Vercel)
+
+Vercel serves `public/` as it is. The page asks for `/data/news.json`, which
+`vercel.json` routes to `api/news.js`. That function reads the feeds and
+returns the same data the local server writes to disk. Vercel caches each
+result for 5 minutes and rebuilds in the background, so the news stays current
+with no timer, no scheduled job and no AI.

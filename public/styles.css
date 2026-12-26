@@ -101,7 +101,8 @@ section { display: flex; flex-direction: column; gap: 14px; }
 
 @media (max-width: 860px) {
   .side { flex: 1 1 100%; position: static; height: auto; padding: 16px; }
-  .nav { flex-direction: row; overflow-x: auto; gap: 4px; padding-bottom: 4px; }
+  .nav { flex-direction: row; overflow-x: auto; gap: 4px; padding-bottom: 4px; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
   .nav a { flex: 0 0 auto; gap: 8px; }
   .fresh { margin-top: 0; padding-top: 8px; }
   main { padding: 24px 16px 48px; }
