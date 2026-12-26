@@ -1,0 +1,83 @@
+{
+  "topics": [
+    { "id": "top", "name": "Top News" },
+    { "id": "ai", "name": "AI" },
+    { "id": "tech", "name": "Tech" },
+    { "id": "science", "name": "Science" },
+    { "id": "biotech", "name": "Biotech" },
+    { "id": "film", "name": "Film" },
+    { "id": "games", "name": "Games" }
+  ],
+  "defaultWatchlist": ["Anthropic", "Claude", "FDA approv", "Phase 3", "DeepMind", "Nobel", "CRISPR"],
+  "aiPattern": "\\bA\\.?I\\.?\\b|artificial intelligence|machine learning|OpenAI|Anthropic|\\bClaude\\b|ChatGPT|\\bGPT\\b|\\bLLMs?\\b|chatbot|DeepMind|Gemini|Nvidia|\\bxAI\\b|Mistral|neural net|AGI\\b",
+  "feeds": [
+    { "source": "The New York Times", "url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml", "topics": ["top"], "paid": true },
+    { "source": "The New York Times", "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml", "topics": ["top"], "paid": true },
+    { "source": "The Wall Street Journal", "url": "https://feeds.content.dowjones.io/public/rss/RSSWorldNews", "topics": ["top"], "paid": true },
+    { "source": "The Wall Street Journal", "url": "https://feeds.content.dowjones.io/public/rss/RSSUSnews", "topics": ["top"], "paid": true },
+    { "source": "The Wall Street Journal", "url": "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain", "topics": ["top"], "paid": true },
+    { "source": "Bloomberg", "url": "https://feeds.bloomberg.com/markets/news.rss", "topics": ["top"], "paid": true },
+    { "source": "Bloomberg", "url": "https://feeds.bloomberg.com/politics/news.rss", "topics": ["top"], "paid": true },
+    { "source": "BBC News", "url": "https://feeds.bbci.co.uk/news/rss.xml", "topics": ["top"] },
+    { "source": "NPR", "url": "https://feeds.npr.org/1001/rss.xml", "topics": ["top"] },
+    { "source": "The Guardian", "url": "https://www.theguardian.com/world/rss", "topics": ["top"] },
+    { "source": "Al Jazeera", "url": "https://www.aljazeera.com/xml/rss/all.xml", "topics": ["top"] },
+
+    { "source": "Anthropic", "scrape": "anthropic", "url": "https://www.anthropic.com/news", "topics": ["ai"] },
+    { "source": "Anthropic", "scrape": "anthropic", "url": "https://www.anthropic.com/research", "topics": ["ai"] },
+    { "source": "OpenAI", "url": "https://openai.com/news/rss.xml", "topics": ["ai"] },
+    { "source": "Google DeepMind", "url": "https://deepmind.google/blog/rss.xml", "topics": ["ai"] },
+    { "source": "The Verge", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "topics": ["ai"] },
+    { "source": "TechCrunch", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "topics": ["ai"] },
+    { "source": "Ars Technica", "url": "https://arstechnica.com/ai/feed/", "topics": ["ai"] },
+    { "source": "MIT Technology Review", "url": "https://www.technologyreview.com/feed/", "topics": ["tech"] },
+
+    { "source": "The Verge", "url": "https://www.theverge.com/rss/index.xml", "topics": ["tech"] },
+    { "source": "Ars Technica", "url": "https://feeds.arstechnica.com/arstechnica/index", "topics": ["tech"] },
+    { "source": "TechCrunch", "url": "https://techcrunch.com/feed/", "topics": ["tech"] },
+    { "source": "Wired", "url": "https://www.wired.com/feed/rss", "topics": ["tech"] },
+    { "source": "The New York Times", "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml", "topics": ["tech"], "paid": true },
+    { "source": "The Wall Street Journal", "url": "https://feeds.content.dowjones.io/public/rss/RSSWSJD", "topics": ["tech"], "paid": true },
+    { "source": "Bloomberg", "url": "https://feeds.bloomberg.com/technology/news.rss", "topics": ["tech"], "paid": true },
+    { "source": "Hacker News", "url": "https://hnrss.org/frontpage?points=300", "topics": ["tech"] },
+
+    { "source": "Nature", "url": "https://www.nature.com/nature.rss", "topics": ["science"], "journal": true },
+    { "source": "Science", "url": "https://www.science.org/rss/news_current.xml", "topics": ["science"] },
+    { "source": "Quanta Magazine", "url": "https://www.quantamagazine.org/feed/", "topics": ["science"] },
+    { "source": "The New York Times", "url": "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml", "topics": ["science"], "paid": true },
+    { "source": "Ars Technica", "url": "https://arstechnica.com/science/feed/", "topics": ["science"] },
+    { "source": "New Scientist", "url": "https://www.newscientist.com/feed/home/", "topics": ["science"] },
+    { "source": "Phys.org", "url": "https://phys.org/rss-feed/", "topics": ["science"] },
+    { "source": "ScienceDaily", "url": "https://www.sciencedaily.com/rss/top/science.xml", "topics": ["science"] },
+
+    { "source": "Endpoints News", "url": "https://endpts.com/feed/", "topics": ["biotech"], "paid": true },
+    { "source": "STAT", "url": "https://www.statnews.com/feed/", "topics": ["biotech"] },
+    { "source": "BioPharma Dive", "url": "https://www.biopharmadive.com/feeds/news/", "topics": ["biotech"] },
+    { "source": "FDA", "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml", "topics": ["biotech"] },
+    { "source": "The New York Times", "url": "https://rss.nytimes.com/services/xml/rss/nyt/Health.xml", "topics": ["biotech"], "paid": true },
+
+    { "source": "Variety", "url": "https://variety.com/v/film/feed/", "topics": ["film"] },
+    { "source": "Deadline", "url": "https://deadline.com/v/film/feed/", "topics": ["film"] },
+    { "source": "The Hollywood Reporter", "url": "https://www.hollywoodreporter.com/c/movies/feed/", "topics": ["film"] },
+    { "source": "IndieWire", "url": "https://www.indiewire.com/c/film/feed/", "topics": ["film"] },
+    { "source": "/Film", "url": "https://www.slashfilm.com/feed/", "topics": ["film"] },
+    { "source": "The New York Times", "url": "https://rss.nytimes.com/services/xml/rss/nyt/Movies.xml", "topics": ["film"], "paid": true },
+
+    { "source": "IGN", "url": "https://feeds.feedburner.com/ign/games-all", "topics": ["games"] },
+    { "source": "Eurogamer", "url": "https://www.eurogamer.net/feed", "topics": ["games"] },
+    { "source": "Polygon", "url": "https://www.polygon.com/rss/index.xml", "topics": ["games"] },
+    { "source": "Kotaku", "url": "https://kotaku.com/rss", "topics": ["games"] },
+    { "source": "GameSpot", "url": "https://www.gamespot.com/feeds/news/", "topics": ["games"] },
+    { "source": "PC Gamer", "url": "https://www.pcgamer.com/rss/", "topics": ["games"] },
+    { "source": "VGC", "url": "https://www.videogameschronicle.com/feed/", "topics": ["games"] }
+  ],
+  "paperFeeds": [
+    { "source": "Nature", "url": "https://www.nature.com/nature.rss", "weight": 3, "match": "/s41586-" },
+    { "source": "Science", "url": "https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=science", "weight": 3 },
+    { "source": "Cell", "url": "https://www.cell.com/cell/inpress.rss", "weight": 3 },
+    { "source": "NEJM", "url": "https://www.nejm.org/action/showFeed?jc=nejm&type=etoc&feed=rss", "weight": 3 },
+    { "source": "Nature Medicine", "url": "https://www.nature.com/nm.rss", "weight": 2, "match": "/s41591-" },
+    { "source": "Nature Biotechnology", "url": "https://www.nature.com/nbt.rss", "weight": 2, "match": "/s41587-" },
+    { "source": "Nature Machine Intelligence", "url": "https://www.nature.com/natmachintell.rss", "weight": 2, "match": "/s42256-" }
+  ]
+}

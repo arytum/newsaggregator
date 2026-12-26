@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Aryan's News</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="side" aria-label="Sections">
+    <div class="brand">Aryan's News</div>
+    <div class="date" id="date"></div>
+    <label class="sr" for="q">Search stories</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off">
+    <div id="nav" class="nav"></div>
+    <div class="fresh" id="fresh">Loading feeds…</div>
+  </nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
